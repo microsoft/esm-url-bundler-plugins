@@ -21,12 +21,14 @@ self.postMessage('relative-paths');
 ### input-workers-processor.js
 
 ```js
+// input/workers/processor.js
 self.postMessage("relative-paths");
 ```
 
 ### main.js
 
 ```js
+// input/src/main.js
 const workerUrl = new URL("input-workers-processor.js?esm", import.meta.url);
 const worker = new Worker(workerUrl);
 worker.onmessage = (e) => console.log("[WORKER_OK]", e.data);

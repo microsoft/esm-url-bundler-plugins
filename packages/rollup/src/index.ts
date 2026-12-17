@@ -100,16 +100,18 @@ export function esmUrlPlugin(options: EsmUrlPluginOptions = {}): VitePlugin {
       return null;
     },
 
-    resolveFileUrl({ referenceId, fileName, relativePath }) {
-      // Only customize resolution for files we emitted
-      if (!ourReferenceIds.has(referenceId)) {
-        return null; // Let other plugins or default handling take over
-      }
-      // Return the relative path, optionally with ?esm preserved for re-bundling
-      const originalQuery = referenceIdToQuery.get(referenceId) || ESM_QUERY;
-      const suffix = stripEsmQuery ? stripEsmFromQuery(originalQuery) : originalQuery;
-      const fileUrl = `${relativePath}${suffix}`;
-      return isVite ? JSON.stringify(fileUrl) : `'${fileUrl}'`;
+    resolveFileUrl: {
+      // Vite's asset plugin also handles this hook and does not retain our query.
+      order: 'pre',
+      handler({ referenceId, relativePath }) {
+        if (!ourReferenceIds.has(referenceId)) {
+          return null;
+        }
+        const originalQuery = referenceIdToQuery.get(referenceId) || ESM_QUERY;
+        const suffix = stripEsmQuery ? stripEsmFromQuery(originalQuery) : originalQuery;
+        const fileUrl = `${relativePath}${suffix}`;
+        return isVite ? JSON.stringify(fileUrl) : `'${fileUrl}'`;
+      },
     },
 
     async resolveId(source, importer) {

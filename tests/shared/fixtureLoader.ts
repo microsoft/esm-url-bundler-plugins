@@ -32,7 +32,7 @@ export function getTestOptionsFromMarkdown(fixturePath: string): TestOptions | u
   if (!fs.existsSync(fixturePath)) return undefined;
   
   const content = fs.readFileSync(fixturePath, 'utf-8');
-  const match = content.match(/```json\s+path=test-options\.json\n([\s\S]*?)```/);
+  const match = content.match(/```json\s+path=test-options\.json\r?\n([\s\S]*?)```/);
   if (!match) return undefined;
   
   const fixtureName = path.basename(fixturePath, '.md');

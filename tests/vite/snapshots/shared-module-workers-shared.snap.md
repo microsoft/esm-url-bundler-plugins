@@ -47,6 +47,7 @@ self.postMessage(sharedUtil('Worker 2'));
 ### index.js
 
 ```js
+// input/index.js
 const worker1Url = new URL("input-worker1.js?esm", import.meta.url);
 const worker2Url = new URL("input-worker2.js?esm", import.meta.url);
 let count = 0;
@@ -64,6 +65,7 @@ w2.onmessage = onMessage;
 
 ```js
 import { s as sharedUtil } from "./shared.js";
+// input/worker1.js
 self.postMessage(sharedUtil("Worker 1"));
 ```
 
@@ -71,12 +73,14 @@ self.postMessage(sharedUtil("Worker 1"));
 
 ```js
 import { s as sharedUtil } from "./shared.js";
+// input/worker2.js
 self.postMessage(sharedUtil("Worker 2"));
 ```
 
 ### shared.js
 
 ```js
+// input/shared.js
 function sharedUtil(name) {
   return `Hello from ${name} using shared module!`;
 }

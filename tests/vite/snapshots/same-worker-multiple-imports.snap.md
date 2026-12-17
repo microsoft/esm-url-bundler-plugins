@@ -49,14 +49,17 @@ self.postMessage('shared-worker');
 ### index.js
 
 ```js
+// input/module1.js
 function createWorker1() {
   const workerUrl = new URL("input-worker.js?esm", import.meta.url);
   return new Worker(workerUrl, { type: "module" });
 }
+// input/module2.js
 function createWorker2() {
   const workerUrl = new URL("input-worker.js?esm", import.meta.url);
   return new Worker(workerUrl, { type: "module" });
 }
+// input/index.js
 let count = 0;
 function onMessage(e) {
   count++;
@@ -71,5 +74,6 @@ w2.onmessage = onMessage;
 ### input-worker.js
 
 ```js
+// input/worker.js
 self.postMessage("shared-worker");
 ```
