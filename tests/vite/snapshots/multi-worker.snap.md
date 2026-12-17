@@ -37,6 +37,7 @@ w2.onmessage = onMessage;
 ### index.js
 
 ```js
+// input/index.js
 const worker1Url = new URL("input-dir1-worker.js?esm", import.meta.url);
 const worker2Url = new URL("input-dir2-worker.js?esm", import.meta.url);
 let count = 0;
@@ -53,11 +54,13 @@ w2.onmessage = onMessage;
 ### input-dir1-worker.js
 
 ```js
+// input/dir1/worker.js
 self.postMessage("dir1");
 ```
 
 ### input-dir2-worker.js
 
 ```js
+// input/dir2/worker.js
 self.postMessage("dir2");
 ```

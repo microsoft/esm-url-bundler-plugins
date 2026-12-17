@@ -30,6 +30,7 @@ self.postMessage(greet('worker-with-imports'));
 ### index.js
 
 ```js
+// input/index.js
 const workerUrl = new URL("input-worker.js?esm", import.meta.url);
 const worker = new Worker(workerUrl, { type: "module" });
 worker.onmessage = (e) => console.log("[WORKER_OK]", e.data);
@@ -38,8 +39,10 @@ worker.onmessage = (e) => console.log("[WORKER_OK]", e.data);
 ### input-worker.js
 
 ```js
+// input/utils.js
 function greet(name) {
   return `Hello, ${name}!`;
 }
+// input/worker.js
 self.postMessage(greet("worker-with-imports"));
 ```

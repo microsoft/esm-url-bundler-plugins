@@ -47,6 +47,7 @@ self.postMessage(sharedUtil('Worker 2'));
 ### index.js
 
 ```js
+// input/index.js
 const worker1Url = new URL("input-worker1.js?esm", import.meta.url);
 const worker2Url = new URL("input-worker2.js?esm", import.meta.url);
 let count = 0;

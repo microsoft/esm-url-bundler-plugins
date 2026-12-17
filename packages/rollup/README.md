@@ -51,6 +51,9 @@ export default defineConfig({
 });
 ```
 
+Vite builds preserve `?esm` and any other query parameters on emitted worker
+URLs. Set `stripEsmQuery: true` to remove only `?esm`.
+
 ## Options
 
 ```typescript

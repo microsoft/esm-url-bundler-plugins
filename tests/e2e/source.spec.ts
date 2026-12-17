@@ -38,10 +38,10 @@ function getSourceTestableFixtures(): string[] {
   
   return allFixtures.filter(f => {
     if (skip.includes(f)) return false;
-    // Skip fixtures that are restricted to specific bundlers
+    // Skip negative fixtures and fixtures that require a specific bundler.
     const mdPath = path.join(fixturesDir, `${f}.md`);
     const options = getTestOptionsFromMarkdown(mdPath);
-    if (options?.bundlers && options.bundlers.length > 0) return false;
+    if (options?.expectedError || options?.bundlers?.length) return false;
     return true;
   });
 }

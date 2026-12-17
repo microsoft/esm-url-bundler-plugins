@@ -2,25 +2,21 @@ import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { spawn, ChildProcess } from 'child_process';
+import { once } from 'events';
 
 const WORKER_OK_MARKER = '[WORKER_OK]';
 const VITE_PORT = 5199;
 const tmpDir = path.resolve(__dirname, '../vite/tmp');
 const pluginPath = path.resolve(__dirname, '../../packages/rollup/dist/esm/index.js');
 
-async function startViteDevServer(projectDir: string): Promise<ChildProcess> {
-  const viteBin = path.resolve(__dirname, '../../node_modules/.bin/vite');
-  
-  const proc = spawn(viteBin, ['--port', String(VITE_PORT)], {
+function startViteDevServer(projectDir: string): ChildProcess {
+  const viteBin = path.resolve(__dirname, '../../node_modules/vite/bin/vite.js');
+
+  return spawn(process.execPath, [viteBin, '--port', String(VITE_PORT), '--strictPort'], {
     cwd: projectDir,
-    shell: true,
     stdio: 'ignore',
     env: { ...process.env },
   });
-
-  // Give Vite time to start
-  await new Promise((resolve) => setTimeout(resolve, 3000));
-  return proc;
 }
 
 async function setupViteServeProject(name: string): Promise<string> {
@@ -86,10 +82,13 @@ export default defineConfig({
 test.describe('Vite serve mode', () => {
   test('plugin is disabled in serve mode - worker runs without URL rewriting', async ({ page }) => {
     const projectDir = await setupViteServeProject('basic');
-    let serverProcess: ChildProcess | null = null;
+    const serverProcess = startViteDevServer(projectDir);
 
     try {
-      serverProcess = await startViteDevServer(projectDir);
+      await once(serverProcess, 'spawn');
+      // Give Vite time to start.
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      expect(serverProcess.exitCode, 'Vite exited before the test could connect').toBeNull();
 
       const messages: string[] = [];
       const errors: string[] = [];
@@ -109,8 +108,10 @@ test.describe('Vite serve mode', () => {
       // Fail if there were any errors
       expect(errors, `Unexpected errors: ${errors.join(', ')}`).toHaveLength(0);
     } finally {
-      if (serverProcess) {
+      if (serverProcess.pid && serverProcess.exitCode === null && serverProcess.signalCode === null) {
+        const exited = once(serverProcess, 'exit');
         serverProcess.kill();
+        await exited;
       }
     }
   });

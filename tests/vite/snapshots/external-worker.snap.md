@@ -22,12 +22,14 @@ worker.onmessage = (e) => console.log('[WORKER_OK]', e.data);
 ### external-worker.js
 
 ```js
+// external/worker.js
 self.postMessage("External worker loaded");
 ```
 
 ### index.js
 
 ```js
+// input/index.js
 const workerUrl = new URL("external-worker.js?esm", import.meta.url);
 const worker = new Worker(workerUrl, { type: "module" });
 worker.onmessage = (e) => console.log("[WORKER_OK]", e.data);

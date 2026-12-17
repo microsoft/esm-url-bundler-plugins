@@ -26,12 +26,14 @@ self.postMessage('Editor worker loaded');
 ### editorWebWorkerMain.js
 
 ```js
+// input/lib/deeply/nested/services/editorWebWorkerMain.js
 self.postMessage("Editor worker loaded");
 ```
 
 ### index.js
 
 ```js
+// input/index.js
 const workerUrl = new URL("editorWebWorkerMain.js?esm", import.meta.url);
 const worker = new Worker(workerUrl, { type: "module" });
 worker.onmessage = (e) => console.log("[WORKER_OK]", e.data);
